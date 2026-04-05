@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BetClick ULTRA</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body{margin:0;font-family:Arial;background:#020617;color:white}
+header{display:flex;justify-content:space-between;padding:15px;background:#020617;border-bottom:1px solid #22c55e}
+.logo{color:#22c55e;font-weight:bold;font-size:22px}
+.container{padding:15px;max-width:900px;margin:auto}
+.match{background:#0f172a;padding:15px;margin-bottom:10px;border-radius:12px}
+.teams{margin-bottom:10px}
+.odds{display:flex}
+.odd{flex:1;margin:5px;padding:10px;background:#1e293b;border-radius:8px;text-align:center;cursor:pointer}
+.odd:hover{background:#22c55e;color:black}
+.bet-slip{position:fixed;bottom:0;left:0;right:0;background:#020617;padding:10px;border-top:2px solid #22c55e}
+button{width:100%;padding:10px;margin-top:5px;background:#22c55e;border:none;border-radius:8px;font-weight:bold}
+input{width:100%;padding:10px;margin-top:5px;border-radius:8px;border:none}
+.login{position:fixed;inset:0;background:black;display:flex;justify-content:center;align-items:center}
+.box{background:#0f172a;padding:20px;border-radius:12px;width:300px}
+.tabs{display:flex;gap:10px;margin-bottom:10px}
+.tab{flex:1;padding:10px;text-align:center;background:#1e293b;border-radius:8px;cursor:pointer}
+.active{background:#22c55e;color:black}
+</style>
+</head>
+<body>
+
+<div class="login" id="login">
+<div class="box">
+<h3>Logowanie</h3>
+<input id="user" placeholder="Nick">
+<button onclick="login()">Start</button>
+</div>
+</div>
+
+<header>
+<div class="logo">BetClick ULTRA</div>
+<div>Saldo: <span id="balance">1000</span> zł</div>
+</header>
+
+<div class="container">
+<div class="tabs">
+<div class="tab active" onclick="showTab('matches')">Mecze</div>
+<div class="tab" onclick="showTab('history')">Historia</div>
+</div>
+
+<div id="matches"></div>
+<div id="history" style="display:none">
+<canvas id="chart"></canvas>
+</div>
+</div>
+
+<div class="bet-slip">
+<div>Kupon: <span id="bet">Brak</span></div>
+<input type="number" id="stake" placeholder="Kwota">
+<button onclick="placeBet()">Postaw</button>
+<div id="result"></div>
+</div>
+
+<script>
+let balance=1000
+let pick=""
+let odd=0
+let history=[]
+
+const matches=[
+{h:"Barcelona",a:"Real Madrid",o:[1.8,3.5,2.1]},
+{h:"City",a:"Liverpool",o:[1.6,3.8,2.5]},
+{h:"PSG",a:"Bayern",o:[2.0,3.2,2.0]},
+{h:"Juventus",a:"Milan",o:[2.2,3.0,2.4]}
+]
+
+function render(){
+const el=document.getElementById('matches')
+el.innerHTML=''
+matches.forEach(m=>{
+const div=document.createElement('div')
+div.className='match'
+div.innerHTML=`
+<div class="teams">${m.h} vs ${m.a}</div>
+<div class="odds">
+<div class="odd" onclick="bet('${m.h}',${m.o[0]})">1 ${m.o[0]}</div>
+<div class="odd" onclick="bet('X',${m.o[1]})">X ${m.o[1]}</div>
+<div class="odd" onclick="bet('${m.a}',${m.o[2]})">2 ${m.o[2]}</div>
+</div>`
+el.appendChild(div)
+})
+}
+
+funkcja zaklad(t,o){wybrać=t;dziwny=o;dokument.getElementById(„zakład”).tekst wewnę=t+''+o}
+
+funkcja placeBet(){
+const stawka=parseFloat(dokument.getElementById(„stawka").wartość)
+jeśli(!stawka||stawka<=0)powrót alarm(„Podaj kwać”)
+jeśli(stawka>równowaga)powrót alarm(„Brak kasy")
+
+równowaga-=stawka
+niech wygrać=Matematyka.losowy()>0,5
+
+jeśli(wygrać){
+niech nagroda=stawka*dziwny
+równowaga+=nagroda
+historia.pchać(nagroda)
+dokument.getElementById(„wynik").tekst wewnę=„Wygrana„+nagroda.toNaprawiono(2)
+}inny{
+historia.pchać(-stawka)
+dokument.getElementById(„wynik").tekst wewnę=„Przegrana"
+}
+
+LokalnyPrzechowywanie.ustaw element('równowaga',równowaga)
+LokalnyPrzechowywanie.ustaw element(„historia”,JSON.zusić(historia))
+
+dokument.getElementById('równowaga').tekst wewnę=równowaga.toNaprawiono(2)
+zakualizacia wykresy()
+}
+
+funkcja zakualizacia wykresy(){
+const ctx=dokument.getElementById(„wykresy")
+nowy Wykresy(ctx,{typ:„linia„,duńczyk:{etykieta:historia.mapa((_,i)=>i+1),zbiory danych:[{duńczyk:historia}]}})
+}
+
+funkcja pokażTab(zakladka){
+dokument.getElementById('mecze').styl.Wyświac=zakladka==='mecze'?'blok':„Żadnego"
+dokument.getElementById(„historia”).styl.Wyświac=zakladka===„historia”?'blok':„Żadnego"
+}
+
+funkcja login(){
+niech u=dokument.getElementById(„użytkownik").wartość
+jeśli(!u)powrót
+LokalnyPrzechowywanie.ustaw element(„użytkownik„,u)
+dokument.getElementById(„logowana").styl.Wyświac=„Żadnego"
+}
+
+funkcja obcićżenie(){
+jeśli(LokalnyPrzechowywanie.pobierz element('równowaga')) równowaga=parseFloat(LokalnyPrzechowywanie.pobierz element('równowaga'))
+jeśli(LokalnyPrzechowywanie.pobierz element(„historia”)) historia=JSON.parse(LokalnyPrzechowywanie.pobierz element(„historia”))
+dokument.getElementById('równowaga').tekst wewnę=równowaga
+zakualizacia wykresy()
+}
+
+render()
+obcićżenie()
+</skryptuj>
+
+</ciało>
+</html>
